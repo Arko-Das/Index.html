@@ -12,69 +12,71 @@
             display: block;
         }
     </style>
-
-    <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
 </head>
 
 <body>
-<canvas id="canvas"></canvas>
+<canvas id="c"></canvas>
 
 <script>
-function outf(text) { console.log(text); }
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
 
-function builtinRead(x) {
-    if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined)
-        throw "File not found: '" + x + "'";
-    return Sk.builtinFiles["files"][x];
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+function heart(t) {
+    let x = 16 * Math.pow(Math.sin(t), 3);
+    let y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+    return [x, y];
 }
 
-const pythonCode = `
-import turtle
-import math
+let scale = 15;
+let points = [];
 
-screen = turtle.Screen()
-screen.bgcolor("black")
+for (let i = 0; i < 1000; i++) {
+    let t = i * (Math.PI * 2 / 1000);
+    let [x, y] = heart(t);
+    points.push([x, y]);
+}
 
-t = turtle.Turtle()
-t.speed(0)
-t.width(2)
-t.hideturtle()
+let time = 0;
 
-turtle.tracer(0, 0)
+function draw() {
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-# Text
-text = turtle.Turtle()
-text.hideturtle()
-text.penup()
-text.color("purple")
-text.goto(0, 180)
-text.write("THIS IS ONLY FOR U MY WORLD 💜", align="center", font=("Arial", 14, "bold"))
+    ctx.save();
+    ctx.translate(canvas.width / 2, canvas.height / 2);
 
-def heart(t_val):
-    x = 16 * (math.sin(t_val) ** 3)
-    y = 13 * math.cos(t_val) - 5 * math.cos(2*t_val) - 2 * math.cos(3*t_val) - math.cos(4*t_val)
-    return x, y
+    let pulse = 1 + 0.1 * Math.sin(time);
 
-# Draw glowing animated heart
-colors = ["#ff0040", "#ff3366", "#ff6699", "#ff99cc"]
+    ctx.beginPath();
+    for (let i = 0; i < points.length; i++) {
+        let x = points[i][0] * scale * pulse;
+        let y = -points[i][1] * scale * pulse;
 
-for glow in range(4):
-    t.penup()
-    for i in range(1000):
-        angle = i * (2 * math.pi / 1000)
-        x, y = heart(angle)
-        t.goto(x * (10 + glow*0.8), y * (10 + glow*0.8))
-        t.pencolor(colors[glow])
-        t.pendown()
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
 
-turtle.update()
-turtle.done()
-`;
+    ctx.strokeStyle = "red";
+    ctx.lineWidth = 3;
+    ctx.shadowBlur = 20;
+    ctx.shadowColor = "red";
+    ctx.stroke();
 
-Sk.configure({ output: outf, read: builtinRead });
-(Sk.TurtleGraphics || (Sk.TurtleGraphics = {})).target = 'canvas';
-Sk.importMainWithBody("<stdin>", false, pythonCode, true);
+    ctx.restore();
+
+    ctx.fillStyle = "purple";
+    ctx.font = "20px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("THIS IS ONLY FOR U MY WORLD 💜", canvas.width/2, 80);
+
+    time += 0.05;
+    requestAnimationFrame(draw);
+}
+
+draw();
 </script>
 
 </body>
