@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>For My World 💜</title>
+    <style>
+        body {
+            margin: 0;
+            background: black;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
+</head>
+
+<body>
+<canvas id="canvas"></canvas>
+
+<script>
+function outf(text) { console.log(text); }
+
+function builtinRead(x) {
+    if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined)
+        throw "File not found: '" + x + "'";
+    return Sk.builtinFiles["files"][x];
+}
+
+const pythonCode = `
+import turtle
+import math
+
+screen = turtle.Screen()
+screen.bgcolor("black")
+
+t = turtle.Turtle()
+t.speed(0)
+t.width(2)
+t.hideturtle()
+
+turtle.tracer(0, 0)
+
+# Text
+text = turtle.Turtle()
+text.hideturtle()
+text.penup()
+text.color("purple")
+text.goto(0, 180)
+text.write("THIS IS ONLY FOR U MY WORLD 💜", align="center", font=("Arial", 14, "bold"))
+
+def heart(t_val):
+    x = 16 * (math.sin(t_val) ** 3)
+    y = 13 * math.cos(t_val) - 5 * math.cos(2*t_val) - 2 * math.cos(3*t_val) - math.cos(4*t_val)
+    return x, y
+
+# Draw glowing animated heart
+colors = ["#ff0040", "#ff3366", "#ff6699", "#ff99cc"]
+
+for glow in range(4):
+    t.penup()
+    for i in range(1000):
+        angle = i * (2 * math.pi / 1000)
+        x, y = heart(angle)
+        t.goto(x * (10 + glow*0.8), y * (10 + glow*0.8))
+        t.pencolor(colors[glow])
+        t.pendown()
+
+turtle.update()
+turtle.done()
+`;
+
+Sk.configure({ output: outf, read: builtinRead });
+(Sk.TurtleGraphics || (Sk.TurtleGraphics = {})).target = 'canvas';
+Sk.importMainWithBody("<stdin>", false, pythonCode, true);
+</script>
+
+</body>
+</html>
